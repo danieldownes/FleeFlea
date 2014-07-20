@@ -5,7 +5,7 @@ using Holoville.HOTween;
 public class Wolf : MonoBehaviour
 {
     float direction;
-    float apexTime = 2f;
+    float apexTime = 20f;
     
     Vector3 startpos;
     Vector3 endpos;

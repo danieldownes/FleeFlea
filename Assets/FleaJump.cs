@@ -4,7 +4,10 @@ using Holoville.HOTween;
 
 public class FleaJump : MonoBehaviour
 {
+    public GameControl game;
     public Wolf wolf;
+
+    public tk2dSpriteAnimator tkAni;
 
     float direction;
     float apexTime = 2f;
@@ -16,6 +19,8 @@ public class FleaJump : MonoBehaviour
     {
         HOTween.Init(false, false, true);
         HOTween.EnableOverwriteManager();
+
+        tkAni = (tk2dSpriteAnimator)this.GetComponent<tk2dSpriteAnimator>();
 
         startpos = transform.position;
         endpos = new Vector3(startpos.x, startpos.y + maxHeight, startpos.z);
@@ -39,7 +44,9 @@ public class FleaJump : MonoBehaviour
                 parms.OnComplete(up_oncomplete);
                 HOTween.To(this.transform, apexTime, parms);
 
-                wolf.backoff();
+                tkAni.Play("Jump");
+
+                wolf.advance();
             }
             
             // Falling, then slow down
@@ -72,6 +79,8 @@ public class FleaJump : MonoBehaviour
         parms.Ease(EaseType.EaseInSine);
         parms.OnComplete(down_oncomplete);
         HOTween.To(this.transform, apexTime * ((this.gameObject.transform.position.y - startpos.y) / maxHeight) * speed, parms);
+
+        tkAni.Play("Fall");
     }
 
     void down_oncomplete()
@@ -82,13 +91,26 @@ public class FleaJump : MonoBehaviour
         //Debug.Log("down_oncomplete");
         direction = 0;
 
-        wolf.advance();
+        tkAni.Play("Land");
+        tkAni.AnimationCompleted = HitCompleteDelegate;
+
+        wolf.backoff();
+    }
+
+    void HitCompleteDelegate(tk2dSpriteAnimator sprite, tk2dSpriteAnimationClip clip)
+    {
+        tkAni.AnimationCompleted = null;
+        tkAni.Play("Run");
     }
 
 
     void OnTriggerEnter(Collider col)
     {
         Debug.Log("Collide=" + col.gameObject.name);
+
+        if (col.gameObject.name == "Blood(Clone)")
+            game.updateBlood(0.1f);
+
         GameObject.Destroy(col.gameObject);
     }
 }
