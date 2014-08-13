@@ -4,6 +4,8 @@ using Holoville.HOTween;
 
 public class LevelManager : MonoBehaviour
 {
+    public GameControl game;
+
     float speed = 6;
 
     float tweenTo = -3.2f;
@@ -32,8 +34,34 @@ public class LevelManager : MonoBehaviour
         wallTimeLast = -wallTime;
     }
 
+    public void startLevel()
+    {
+        bloodTimeLast = Time.time + 1f;
+        tapeTimeLast = Time.time + 1f;
+        chilliTimeLast = Time.time + 1f;
+    }
+
     void Update()
     {
+        if (!game.isMoving)
+            return;
+
+        if (wallTimeLast + wallTime < Time.time)
+        {
+            addObj("Wallpaper");
+            wallTimeLast = Time.time;
+        }
+
+        if (socketTimeLast + socketTime < Time.time)
+        {
+            addObj("Socket");
+            socketTimeLast = Time.time;
+        }
+
+
+        if (game.isGameOver)
+            return;
+
         // Tape
         if (tapeTimeLast + tapeTime < Time.time)
         {
@@ -55,21 +83,6 @@ public class LevelManager : MonoBehaviour
             chilliTimeLast = Time.time;
         }
 
-        if (socketTimeLast + socketTime < Time.time)
-        {
-            addObj("Socket");
-            socketTimeLast = Time.time;
-        }
-
-        if( wallTimeLast + wallTime < Time.time)
-        {
-            addObj("Wallpaper");
-            wallTimeLast = Time.time;
-        }
-
-        // Chilli
-
-        // Pill?
     }
 
     void addObj(string type)
