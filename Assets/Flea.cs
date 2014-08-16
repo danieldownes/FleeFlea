@@ -9,6 +9,8 @@ public class Flea : MonoBehaviour
 
     public tk2dSpriteAnimator tkAni;
 
+    //public bool buttonDown;
+
     Tweener fleaTween;
 
     float direction;
@@ -30,6 +32,15 @@ public class Flea : MonoBehaviour
         startpos = transform.position;
         endpos = new Vector3(startpos.x, startpos.y + maxHeight, startpos.z);
 	}
+
+    public void reset()
+    {
+        transform.position = startpos;
+        direction = 0;
+        chilliCountdown = 0;
+        GetComponent<Trail>().emit = false;
+        tkAni.Play("Run");
+    }
 	
 	void Update()
     {
@@ -37,40 +48,11 @@ public class Flea : MonoBehaviour
             return;
 
         if( Input.GetKeyDown(KeyCode.Space))
-        {
-            // Start jump
-            if (direction == 0)
-            {
-                direction = 1;
-                game.playClip(0);   // Jump sound
-            }
-
-            // Continue upwards accelleration
-            if (direction == 1)
-            {
-                TweenParms parms = new TweenParms();
-                parms = new TweenParms();
-                parms.Prop("position", endpos);
-                parms.Ease(EaseType.EaseOutSine); //EaseOutCirc
-                parms.OnComplete(up_oncomplete);
-                fleaTween = HOTween.To(this.transform, apexTime, parms);
-
-                tkAni.Play("Jump");
-
-                wolf.advance();
-            }
-            
-            // Falling, then slow down
-            if (direction == -1)
-                drop(1.5f);
-        }
-
+            buttonDown();
 
         // If release before reaching maximus, then change direction quicker
         if (Input.GetKeyUp(KeyCode.Space))
-        {
-            up_oncomplete();
-        }
+            buttonUp();
 
         // If Chilli is active, then control countdown
         if (chilliCountdown > 0)
@@ -82,10 +64,51 @@ public class Flea : MonoBehaviour
             {
                 Time.timeScale = 1;
                 GetComponent<Trail>().emit = false;
-                wolf.GetComponent<tk2dSpriteAnimator>().Play("Run");
+                tkAni.Play("Run");
             }
         }
 	}
+
+    public void buttonDown()
+    {
+        if (game.isGameOver)
+            return;
+
+        // Start jump
+        if (direction == 0)
+        {
+            direction = 1;
+            game.playClip(0);   // Jump sound
+        }
+
+        // Continue upwards accelleration
+        if (direction == 1)
+        {
+            TweenParms parms = new TweenParms();
+            parms = new TweenParms();
+            parms.Prop("position", endpos);
+            parms.Ease(EaseType.EaseOutSine); //EaseOutCirc
+            parms.OnComplete(up_oncomplete);
+            fleaTween = HOTween.To(this.transform, apexTime, parms);
+
+            tkAni.Play("Jump");
+
+            wolf.advance();
+        }
+            
+        // Falling, then slow down
+        if (direction == -1)
+            drop(1.5f);
+    }
+
+    public void buttonUp()
+    {
+        if (game.isGameOver)
+            return;
+
+        up_oncomplete();
+    }
+
 
     void up_oncomplete()
     {
@@ -121,13 +144,17 @@ public class Flea : MonoBehaviour
 
         game.playClip(1); // Land sound
 
-        wolf.backoff();
+        if( wolf.waiting)
+            game.wolfCaughtFlea();
+        else
+            wolf.backoff();
     }
 
     void HitCompleteDelegate(tk2dSpriteAnimator sprite, tk2dSpriteAnimationClip clip)
     {
         tkAni.AnimationCompleted = null;
-        tkAni.Play("Run");
+        if( !game.isGameOver)
+            tkAni.Play("Run");
     }
 
 
@@ -166,5 +193,10 @@ public class Flea : MonoBehaviour
         }
 
         GameObject.Destroy(col.gameObject);
+    }
+
+    public void dieByWolf()
+    {
+        tkAni.Play("DieByWolf");
     }
 }

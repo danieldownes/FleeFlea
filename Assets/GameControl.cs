@@ -12,6 +12,8 @@ public class GameControl : MonoBehaviour
 
     public LevelManager levelman;
 
+    public tk2dUIItem gameButton;
+
     public Flea flea;
     public Wolf wolf;
 
@@ -24,32 +26,51 @@ public class GameControl : MonoBehaviour
     public void Start()
     {
         showMenu();
+
+        gameButton.OnClick += gameButton_onclick;
+        gameButton.OnDown += flea.buttonDown;
+        gameButton.OnUp += flea.buttonUp;
     }
 
     public void showMenu()
     {
+        Debug.Log("showMenu");
         isMoving = true;
         isGameOver = true;
-        //flea.reset();
+        screenMenu.showMenu();
+        flea.reset();
         wolf.reset();
+
+        bloodCount = 0;
+        updateBlood(0);
+
+        levelman.resetBg();
     }
 
     public void newGame()
     {
         isGameOver = false;
         wolf.reset();
-        wolf.advance();
+        //wolf.advance();
 
         levelman.startLevel();
     }
 
     void FixedUpdate()
     {
-        if (bloodCount >= 0 && bloodCount <= 1)
+        if (!isGameOver && bloodCount >= 0 && bloodCount <= 1)
         {
-            updateBlood(Time.deltaTime * bloodDecreseSpeed); //TODO: Use Time
+            updateBlood(Time.deltaTime * bloodDecreseSpeed);
         }
 
+    }
+
+    private void gameButton_onclick()
+    {
+        if (isGameOver)
+        {
+            showMenu();
+        }
     }
 
     public void updateBlood(float amount)
@@ -66,6 +87,13 @@ public class GameControl : MonoBehaviour
         }
     }
 
+    public void wolfCaughtFlea()
+    {
+        gameOver();
+        flea.dieByWolf();
+        wolf.GetComponent<tk2dSpriteAnimator>().Play("Eating");
+    }
+
     public void gameOver()
     {
         isGameOver = true;
@@ -74,3 +102,4 @@ public class GameControl : MonoBehaviour
         HOTween.Kill();
     }
 }
+;

@@ -23,6 +23,12 @@ public class Menu : MonoBehaviour
         btnPlay.OnClick -= btnPlay_click;
     }
 
+    public void showMenu()
+    {
+        transform.position = Vector3.zero;
+        ready.transform.position = new Vector3(4, 1, -1f);
+    }
+
     void btnPlay_click()
     {
         Debug.Log("play");
@@ -30,9 +36,7 @@ public class Menu : MonoBehaviour
 
         // Tween off menu items
         moveoff(ready.transform, 10f, false);
-        moveoff(logoFlee.transform, 25f, false);
-        moveoff(logoFlea.transform, 25f, false);
-        moveoff(btnPlay.transform, 25f, true);
+        moveoff(this.transform, 25f, true);
     }
 
     /*

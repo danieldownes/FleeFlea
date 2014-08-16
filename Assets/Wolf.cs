@@ -4,8 +4,12 @@ using Holoville.HOTween;
 
 public class Wolf : MonoBehaviour
 {
+    public GameControl game;
+
+    public bool waiting;    // Waiting for jumping flea to fall
+
     float direction;
-    float apexTime = 20f;
+    float apexTime = 5; //20f;
     
     Vector3 startpos;
     Vector3 endpos;
@@ -21,8 +25,11 @@ public class Wolf : MonoBehaviour
 
     public void reset()
     {
+        waiting = false;
         direction = 0;
+        HOTween.Kill(this.transform);
         transform.position = startpos;
+        this.GetComponent<tk2dSpriteAnimator>().Play("Run");
     }
 
     public void advance()
@@ -43,8 +50,10 @@ public class Wolf : MonoBehaviour
 
     void advance_oncomplete()
     {
-        //Debug.Log("advance_oncomplete");
-        // Game over
+        Debug.Log("advance_oncomplete");
+        
+        waiting = true;
+
     }
 
     // Flea caught on tape, just show wolf running off screen
