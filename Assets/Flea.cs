@@ -7,26 +7,33 @@ public class Flea : MonoBehaviour
     public GameControl game;
     public Wolf wolf;
 
+    public tk2dSprite tkSprite;
     public tk2dSpriteAnimator tkAni;
 
     //public bool buttonDown;
 
     Tweener fleaTween;
 
-    float direction;
+    float direction; // 0 = running, 1 = Jumping, -1 = falling
     float apexTime = 2f;
     float maxHeight = 3.5f;
     Vector3 startpos;
     Vector3 endpos;
 
-    float chilliCountdown;
+    public float bloodPoints = 0.27f;
+
+    float chilliCountdown;   // > 0 == Chilli active
     static float CHILLI_TIME = 4f;
+
+    float fatCountdown;
+    static float FAT_TIME = 5f;
 
 	void Start ()
     {
         HOTween.Init(false, false, true);
         HOTween.EnableOverwriteManager();
 
+        tkSprite = (tk2dSprite)this.GetComponent<tk2dSprite>();
         tkAni = (tk2dSpriteAnimator)this.GetComponent<tk2dSpriteAnimator>();
 
         startpos = transform.position;
@@ -36,8 +43,10 @@ public class Flea : MonoBehaviour
     public void reset()
     {
         transform.position = startpos;
+        transform.localScale = Vector3.one;
         direction = 0;
         chilliCountdown = 0;
+        fatCountdown = 0;
         GetComponent<Trail>().emit = false;
         tkAni.Play("Run");
     }
@@ -65,8 +74,23 @@ public class Flea : MonoBehaviour
                 Time.timeScale = 1;
                 GetComponent<Trail>().emit = false;
                 tkAni.Play("Run");
+                game.playClip(8);
             }
         }
+
+        // If Fat-pill is active, then control countdown
+        if (fatCountdown > 0)
+        {
+            fatCountdown -= Time.deltaTime;
+
+            // Finished countdown?
+            if (fatCountdown <= 0)
+            {
+                transform.localScale = Vector3.one;
+                game.playClip(9);
+            }
+        }
+
 	}
 
     public void buttonDown()
@@ -89,11 +113,13 @@ public class Flea : MonoBehaviour
             parms.Prop("position", endpos);
             parms.Ease(EaseType.EaseOutSine); //EaseOutCirc
             parms.OnComplete(up_oncomplete);
+            parms.AutoKill(false);
             fleaTween = HOTween.To(this.transform, apexTime, parms);
 
             tkAni.Play("Jump");
 
-            wolf.advance();
+            if(chilliCountdown <= 0)    // Only advance wolf if chilli not active
+                wolf.advance();
         }
             
         // Falling, then slow down
@@ -126,6 +152,7 @@ public class Flea : MonoBehaviour
         parms.Prop("position", startpos);
         parms.Ease(EaseType.EaseInSine);
         parms.OnComplete(down_oncomplete);
+        parms.AutoKill(false);
         fleaTween = HOTween.To(this.transform, apexTime * ((this.gameObject.transform.position.y - startpos.y) / maxHeight) * speed, parms);
 
         tkAni.Play("Fall");
@@ -169,20 +196,27 @@ public class Flea : MonoBehaviour
             game.gameOver();
             wolf.offscreen();
 
+            GetComponent<Trail>().emit = false;
+            GetComponent<Trail>().enabled = false;
+
+            tkAni.Play("Stuck");
+
+            game.playClip(7);   // Stuck on tape sound
+
             return;
         }
 
-        if (col.gameObject.name == "Blood(Clone)")
+        else if (col.gameObject.name == "Blood(Clone)")
         {
-            game.updateBlood(0.1f);
-            game.playClip(2);   // Blood-collect sound
+            game.updateBlood(bloodPoints);
         }
 
-        if (col.gameObject.name == "Chilli(Clone)")
+        else if (col.gameObject.name == "Chilli(Clone)")
         {
             game.playClip(3);   // Chilli sound
 
             // Chilli trail effect
+            GetComponent<Trail>().enabled = true;
             GetComponent<Trail>().emit = true;
 
             Time.timeScale = 1.7f;
@@ -192,11 +226,20 @@ public class Flea : MonoBehaviour
             chilliCountdown = CHILLI_TIME;
         }
 
+        else if (col.gameObject.name == "Fatpill(Clone)")
+        {
+            game.playClip(4);
+            transform.localScale = Vector3.one * 1.6f;
+            fatCountdown = FAT_TIME;
+        }
+
         GameObject.Destroy(col.gameObject);
     }
 
     public void dieByWolf()
     {
+        GetComponent<Trail>().emit = false;
+        GetComponent<Trail>().enabled = false;
         tkAni.Play("DieByWolf");
     }
 }

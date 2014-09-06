@@ -4,21 +4,25 @@ using Holoville.HOTween;
 
 public class LevelManager : MonoBehaviour
 {
+    // Controls the spawning of level and bg elements
+
+
     public GameControl game;
 
     float speed = 6;
 
     float xTweenAmount = -6.4f;
 
-    float tapeTime = 3;
+    float tapeTime = 7;
     float tapeTimeLast;
+    float tapeLength = 1.5f;
 
     float bloodTime = 2;
-    float bloodTimeU = 3;
+    //float bloodTimeU = 3;
     float bloodTimeLast;
 
     float chilliTime = 6.6f;
-    float chilliTimeU = 3;
+    //float chilliTimeU = 3;
     float chilliTimeLast;
     
     float socketTime = 12;
@@ -28,12 +32,54 @@ public class LevelManager : MonoBehaviour
     float wallTimeLast;
     bool wallpaperFlip;
 
+    float fatTime = 16f;
+    float fatTimeLast;
+
     void Start()
     {
         socketTimeLast = -socketTime;
         wallTimeLast = -wallTime;
 
         // Spawn required objects
+    }
+
+    public void startLevel()
+    {
+        Time.timeScale = 1;
+
+        bloodTimeLast = Time.time + 1f;
+        tapeTimeLast = Time.time + 1f;
+        chilliTimeLast = Time.time + 1f;
+    }
+
+    public void nextLevel()
+    {
+        // Wolf speed
+        if( game.wolf.apexTime > 5)
+            game.wolf.apexTime -= 1f;
+
+        // Blood needed (amount per drop)
+        game.flea.bloodPoints -= 0.1f;
+
+        // Blood drain speed
+        if( game.bloodDecreseSpeed > -0.1f) 
+            game.bloodDecreseSpeed -= 0.0005f;
+        Debug.Log("game.bloodDecreseSpeed = " + game.bloodDecreseSpeed.ToString());
+
+        // Number of fat pills
+        if( fatTime > 4)
+            fatTime -= 0.5f;
+
+	    // Number of Chilli
+        chilliTime += 0.5f;
+
+	    // Length of tape
+        if (tapeLength < 3)
+            tapeLength += 0.3f;
+
+	    // Number of tape
+        if( tapeTime > 2.5f)
+        tapeTime -= 1f;
     }
 
     public void resetBg()
@@ -52,14 +98,6 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    public void startLevel()
-    {
-        Time.timeScale = 1;
-
-        bloodTimeLast = Time.time + 1f;
-        tapeTimeLast = Time.time + 1f;
-        chilliTimeLast = Time.time + 1f;
-    }
 
     void Update()
     {
@@ -103,6 +141,13 @@ public class LevelManager : MonoBehaviour
             chilliTimeLast = Time.time;
         }
 
+        // Fat Pill
+        if (fatTimeLast + fatTime < Time.time)
+        {
+            addObj("Fatpill", 0);
+            fatTimeLast = Time.time;
+        }
+
     }
 
     void addObj(string type, float xOffset)
@@ -111,11 +156,11 @@ public class LevelManager : MonoBehaviour
 
         temp.parent = this.transform;
 
-        if (type == "Blood" || type == "Chilli")
+        if (type == "Blood" || type == "Chilli" || type == "Fatpill")
             temp.position += Vector3.up * Random.Range(-2.5f, 0f);
         
         if (type == "Tape")
-            temp.localScale = new Vector3(1f, Random.Range(1f, 2.8f), 1f);
+            temp.localScale = new Vector3(1f, Random.Range(1f, tapeLength), 1f);
 
         if (type == "Wallpaper" && (wallpaperFlip = !wallpaperFlip))
             temp.localScale = new Vector3(1f, -1f, 1f);

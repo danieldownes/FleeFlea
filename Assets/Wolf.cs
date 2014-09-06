@@ -9,7 +9,7 @@ public class Wolf : MonoBehaviour
     public bool waiting;    // Waiting for jumping flea to fall
 
     float direction;
-    float apexTime = 5; //20f;
+    public float apexTime = 20; //20f;
     
     Vector3 startpos;
     Vector3 endpos;
@@ -20,7 +20,7 @@ public class Wolf : MonoBehaviour
         HOTween.EnableOverwriteManager();
 
         startpos = transform.position;
-        endpos = new Vector3(0, startpos.y, 0);
+        endpos = new Vector3(-0.14f, startpos.y, 0);
 	}
 
     public void reset()

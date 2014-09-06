@@ -12,6 +12,9 @@ public class GameControl : MonoBehaviour
 
     public LevelManager levelman;
 
+    public tk2dTextMesh scoreTxt;
+    private int scoreVal;
+
     public tk2dUIItem gameButton;
 
     public Flea flea;
@@ -19,9 +22,12 @@ public class GameControl : MonoBehaviour
 
     public tk2dClippedSprite blood;
     private float bloodCount;
-    private float bloodDecreseSpeed = -0.005f;
+    public float bloodDecreseSpeed = -0.005f;
 
     public AudioClip[] clips;
+
+    private float wolfNearSndTime;
+    private float wolfNearSndTimeDur = 4f;
 
     public void Start()
     {
@@ -34,7 +40,7 @@ public class GameControl : MonoBehaviour
 
     public void showMenu()
     {
-        Debug.Log("showMenu");
+        screenGameOver.gameObject.SetActive(false);
         isMoving = true;
         isGameOver = true;
         screenMenu.showMenu();
@@ -53,6 +59,9 @@ public class GameControl : MonoBehaviour
         wolf.reset();
         //wolf.advance();
 
+        scoreVal = 0;
+        scoreTxt.text = "0";
+
         levelman.startLevel();
     }
 
@@ -63,6 +72,16 @@ public class GameControl : MonoBehaviour
             updateBlood(Time.deltaTime * bloodDecreseSpeed);
         }
 
+        // Check if wolf near (and play sound if he is)
+        if (wolf.transform.position.x > -1f && !isGameOver)
+        {
+            wolfNearSndTime -= Time.deltaTime;
+            if (wolfNearSndTime < 0)
+            {
+                playClip(5);
+                wolfNearSndTime = wolfNearSndTimeDur;
+            }
+        }
     }
 
     private void gameButton_onclick()
@@ -76,6 +95,18 @@ public class GameControl : MonoBehaviour
     public void updateBlood(float amount)
     {
         bloodCount += amount;
+        if (bloodCount >= 1)
+        {
+            playClip(6);    // Score sound
+            scoreVal++;
+            bloodCount = 0;
+            scoreTxt.text = scoreVal.ToString();
+            levelman.nextLevel();
+        }
+        else if( amount > 0)
+        {
+            playClip(2);   // Blood-collect sound
+        }
         blood.clipTopRight = new Vector2(1, bloodCount);
     }
 
@@ -92,6 +123,7 @@ public class GameControl : MonoBehaviour
         gameOver();
         flea.dieByWolf();
         wolf.GetComponent<tk2dSpriteAnimator>().Play("Eating");
+        playClip(10);
     }
 
     public void gameOver()
@@ -99,7 +131,9 @@ public class GameControl : MonoBehaviour
         isGameOver = true;
         isMoving = false;
 
+        screenGameOver.gameObject.SetActive(true);
+        screenGameOver.setScore(scoreVal);
+
         HOTween.Kill();
     }
 }
-;
