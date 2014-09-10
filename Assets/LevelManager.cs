@@ -50,6 +50,7 @@ public class LevelManager : MonoBehaviour
         bloodTimeLast = Time.time + 1f;
         tapeTimeLast = Time.time + 1f;
         chilliTimeLast = Time.time + 1f;
+        fatTimeLast = Time.time + 1f; ;
     }
 
     public void nextLevel()
@@ -79,7 +80,7 @@ public class LevelManager : MonoBehaviour
 
 	    // Number of tape
         if( tapeTime > 2.5f)
-        tapeTime -= 1f;
+            tapeTime -= 1f;
     }
 
     public void resetBg()

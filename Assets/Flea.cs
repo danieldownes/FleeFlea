@@ -180,7 +180,7 @@ public class Flea : MonoBehaviour
     void HitCompleteDelegate(tk2dSpriteAnimator sprite, tk2dSpriteAnimationClip clip)
     {
         tkAni.AnimationCompleted = null;
-        if( !game.isGameOver)
+        if (!game.isGameOver && direction == 0)
             tkAni.Play("Run");
     }
 

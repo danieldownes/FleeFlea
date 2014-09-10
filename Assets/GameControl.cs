@@ -12,10 +12,13 @@ public class GameControl : MonoBehaviour
 
     public LevelManager levelman;
 
+    public AppleAd appleAd;
+
     public tk2dTextMesh scoreTxt;
     private int scoreVal;
 
     public tk2dUIItem gameButton;
+    private bool canClick;
 
     public Flea flea;
     public Wolf wolf;
@@ -43,6 +46,7 @@ public class GameControl : MonoBehaviour
         screenGameOver.gameObject.SetActive(false);
         isMoving = true;
         isGameOver = true;
+        canClick = true;
         screenMenu.showMenu();
         flea.reset();
         wolf.reset();
@@ -86,7 +90,7 @@ public class GameControl : MonoBehaviour
 
     private void gameButton_onclick()
     {
-        if (isGameOver)
+        if (isGameOver && canClick && !isMoving)
         {
             showMenu();
         }
@@ -131,9 +135,29 @@ public class GameControl : MonoBehaviour
         isGameOver = true;
         isMoving = false;
 
+        
+        HOTween.Kill();
+
         screenGameOver.gameObject.SetActive(true);
         screenGameOver.setScore(scoreVal);
+        canClick = false;
+        
+        // Tween GameOver screen in
+        screenGameOver.transform.position = Vector3.up * 3;
+        TweenParms parms = new TweenParms();
+        parms = new TweenParms();
+        parms.Prop("position", Vector3.up * -0.31f);
+        parms.Ease(EaseType.EaseOutBounce);
+        parms.OnComplete(screenGameOver_oncomplete);
+        HOTween.To(screenGameOver.transform, 2.5f, parms);
+    }
 
-        HOTween.Kill();
+    void screenGameOver_oncomplete()
+    {
+        canClick = true;
+        if (screenGameOver.setScore(scoreVal))
+            playClip(11);           // Play New best score snd
+        else
+            appleAd.showBanner();
     }
 }
