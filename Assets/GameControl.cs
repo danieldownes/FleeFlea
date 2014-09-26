@@ -14,18 +14,13 @@ public class GameControl : MonoBehaviour
 
     public AppleAd appleAd;
 
-    public tk2dTextMesh scoreTxt;
-    private int scoreVal;
+    public Bank bloodBank;
 
     public tk2dUIItem gameButton;
     private bool canClick;
 
     public Flea flea;
     public Wolf wolf;
-
-    public tk2dClippedSprite blood;
-    private float bloodCount;
-    public float bloodDecreseSpeed = -0.005f;
 
     public AudioClip[] clips;
 
@@ -50,11 +45,8 @@ public class GameControl : MonoBehaviour
         screenMenu.showMenu();
         flea.reset();
         wolf.reset();
-
-        bloodCount = 0;
-        updateBlood(0);
-
         levelman.resetBg();
+        bloodBank.reset();
     }
 
     public void newGame()
@@ -63,19 +55,13 @@ public class GameControl : MonoBehaviour
         wolf.reset();
         //wolf.advance();
 
-        scoreVal = 0;
-        scoreTxt.text = "0";
+        bloodBank.reset();
 
         levelman.startLevel();
     }
 
     void FixedUpdate()
     {
-        if (!isGameOver && bloodCount >= 0 && bloodCount <= 1)
-        {
-            updateBlood(Time.deltaTime * bloodDecreseSpeed);
-        }
-
         // Check if wolf near (and play sound if he is)
         if (wolf.transform.position.x > -1f && !isGameOver)
         {
@@ -96,30 +82,10 @@ public class GameControl : MonoBehaviour
         }
     }
 
-    public void updateBlood(float amount)
-    {
-        bloodCount += amount;
-        if (bloodCount >= 1)
-        {
-            playClip(6);    // Score sound
-            scoreVal++;
-            bloodCount = 0;
-            scoreTxt.text = scoreVal.ToString();
-            levelman.nextLevel();
-        }
-        else if( amount > 0)
-        {
-            playClip(2);   // Blood-collect sound
-        }
-        blood.clipTopRight = new Vector2(1, bloodCount);
-    }
-
     public void playClip(int iClip)
     {
         if (iClip < clips.Length)
-        {
             this.audio.PlayOneShot(clips[iClip]);
-        }
     }
 
     public void wolfCaughtFlea()
@@ -135,11 +101,12 @@ public class GameControl : MonoBehaviour
         isGameOver = true;
         isMoving = false;
 
+        Time.timeScale = 1f;
         
         HOTween.Kill();
 
         screenGameOver.gameObject.SetActive(true);
-        screenGameOver.setScore(scoreVal);
+        screenGameOver.setScore(bloodBank.scoreVal);
         canClick = false;
         
         // Tween GameOver screen in
@@ -155,7 +122,7 @@ public class GameControl : MonoBehaviour
     void screenGameOver_oncomplete()
     {
         canClick = true;
-        if (screenGameOver.setScore(scoreVal))
+        if (screenGameOver.setScore(bloodBank.scoreVal))
             playClip(11);           // Play New best score snd
         else
             appleAd.showBanner();

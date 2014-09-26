@@ -9,7 +9,7 @@ public class Wolf : MonoBehaviour
     public bool waiting;    // Waiting for jumping flea to fall
 
     float direction;
-    public float apexTime = 20; //20f;
+    public float apexTime;
     
     Vector3 startpos;
     Vector3 endpos;
@@ -34,6 +34,10 @@ public class Wolf : MonoBehaviour
 
     public void advance()
     {
+        advance(1);
+    }
+    public void advance(float speed)
+    {
         // Move forward
         if (direction == 1)
             return;
@@ -45,7 +49,7 @@ public class Wolf : MonoBehaviour
         parms.Prop("position", endpos);
         parms.Ease(EaseType.Linear);
         parms.OnComplete(advance_oncomplete);
-        HOTween.To(this.transform, apexTime * (transform.position.x / startpos.x), parms);
+        HOTween.To(this.transform, apexTime * (transform.position.x / startpos.x) * speed, parms);
     }
 
     void advance_oncomplete()

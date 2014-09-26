@@ -13,15 +13,15 @@ public class LevelManager : MonoBehaviour
 
     float xTweenAmount = -6.4f;
 
-    float tapeTime = 7;
+    float tapeTime;
     float tapeTimeLast;
-    float tapeLength = 1.5f;
+    float tapeLength;
 
     float bloodTime = 2;
     //float bloodTimeU = 3;
     float bloodTimeLast;
 
-    float chilliTime = 6.6f;
+    float chilliTime;
     //float chilliTimeU = 3;
     float chilliTimeLast;
     
@@ -32,7 +32,7 @@ public class LevelManager : MonoBehaviour
     float wallTimeLast;
     bool wallpaperFlip;
 
-    float fatTime = 16f;
+    float fatTime;
     float fatTimeLast;
 
     void Start()
@@ -50,7 +50,16 @@ public class LevelManager : MonoBehaviour
         bloodTimeLast = Time.time + 1f;
         tapeTimeLast = Time.time + 1f;
         chilliTimeLast = Time.time + 1f;
-        fatTimeLast = Time.time + 1f; ;
+        fatTimeLast = Time.time + 1f;
+    
+        // Reset difficulty varibles
+        game.wolf.apexTime = 20f;
+        game.flea.bloodPoints = 0.27f;
+        game.bloodBank.bloodDecreseSpeed = -0.005f;
+        fatTime = 16f;
+        chilliTime = 6.6f;
+        tapeLength = 1.5f;
+        tapeTime = 7;
     }
 
     public void nextLevel()
@@ -63,9 +72,8 @@ public class LevelManager : MonoBehaviour
         game.flea.bloodPoints -= 0.1f;
 
         // Blood drain speed
-        if( game.bloodDecreseSpeed > -0.1f) 
-            game.bloodDecreseSpeed -= 0.0005f;
-        Debug.Log("game.bloodDecreseSpeed = " + game.bloodDecreseSpeed.ToString());
+        if (game.bloodBank.bloodDecreseSpeed > -0.1f) 
+            game.bloodBank.bloodDecreseSpeed -= 0.001f;
 
         // Number of fat pills
         if( fatTime > 4)

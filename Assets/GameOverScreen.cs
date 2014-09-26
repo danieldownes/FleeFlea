@@ -32,6 +32,8 @@ public class GameOverScreen : MonoBehaviour
         txtScore.text = "SCORE: " + newScore.ToString();
         txtBest.text = "BEST: " + bestScore.ToString();
 
+        SocialHelper.ReportScore((long)newScore);
+
         return newBestScore;
     }
 }

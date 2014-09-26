@@ -12,7 +12,7 @@ public class Flea : MonoBehaviour
 
     //public bool buttonDown;
 
-    Tweener fleaTween;
+    //Tweener fleaTween;
 
     float direction; // 0 = running, 1 = Jumping, -1 = falling
     float apexTime = 2f;
@@ -20,13 +20,15 @@ public class Flea : MonoBehaviour
     Vector3 startpos;
     Vector3 endpos;
 
-    public float bloodPoints = 0.27f;
+    public float bloodPoints;
 
     float chilliCountdown;   // > 0 == Chilli active
     static float CHILLI_TIME = 4f;
 
     float fatCountdown;
     static float FAT_TIME = 5f;
+
+    int statJumps;
 
 	void Start ()
     {
@@ -49,6 +51,8 @@ public class Flea : MonoBehaviour
         fatCountdown = 0;
         GetComponent<Trail>().emit = false;
         tkAni.Play("Run");
+
+        statJumps = 0;
     }
 	
 	void Update()
@@ -73,7 +77,7 @@ public class Flea : MonoBehaviour
             {
                 Time.timeScale = 1;
                 GetComponent<Trail>().emit = false;
-                tkAni.Play("Run");
+                wolf.GetComponent<tk2dSpriteAnimator>().Play("Run");
                 game.playClip(8);
             }
         }
@@ -86,7 +90,9 @@ public class Flea : MonoBehaviour
             // Finished countdown?
             if (fatCountdown <= 0)
             {
+                Time.timeScale = 1f;
                 transform.localScale = Vector3.one;
+                wolf.GetComponent<tk2dSpriteAnimator>().Play("Run");
                 game.playClip(9);
             }
         }
@@ -98,11 +104,16 @@ public class Flea : MonoBehaviour
         if (game.isGameOver)
             return;
 
+        // Remove 'Tap & Hold' message
+        if (statJumps == 0)
+            game.screenMenu.hideTap();
+
         // Start jump
         if (direction == 0)
         {
             direction = 1;
             game.playClip(0);   // Jump sound
+            statJumps++;
         }
 
         // Continue upwards accelleration
@@ -114,7 +125,8 @@ public class Flea : MonoBehaviour
             parms.Ease(EaseType.EaseOutSine); //EaseOutCirc
             parms.OnComplete(up_oncomplete);
             parms.AutoKill(false);
-            fleaTween = HOTween.To(this.transform, apexTime, parms);
+            //fleaTween = 
+            HOTween.To(this.transform, apexTime, parms);
 
             tkAni.Play("Jump");
 
@@ -153,7 +165,8 @@ public class Flea : MonoBehaviour
         parms.Ease(EaseType.EaseInSine);
         parms.OnComplete(down_oncomplete);
         parms.AutoKill(false);
-        fleaTween = HOTween.To(this.transform, apexTime * ((this.gameObject.transform.position.y - startpos.y) / maxHeight) * speed, parms);
+        //fleaTween = 
+        HOTween.To(this.transform, apexTime * ((this.gameObject.transform.position.y - startpos.y) / maxHeight) * speed, parms);
 
         tkAni.Play("Fall");
     }
@@ -173,7 +186,7 @@ public class Flea : MonoBehaviour
 
         if( wolf.waiting)
             game.wolfCaughtFlea();
-        else
+        else if( fatCountdown <= 0) // Only backoff wolf if not fat
             wolf.backoff();
     }
 
@@ -208,7 +221,16 @@ public class Flea : MonoBehaviour
 
         else if (col.gameObject.name == "Blood(Clone)")
         {
-            game.updateBlood(bloodPoints);
+            game.bloodBank.updateBlood(bloodPoints, true);
+            col.gameObject.rigidbody.detectCollisions = false;
+
+            TweenParms parms = new TweenParms();
+            parms = new TweenParms();
+            parms.Prop("position", game.bloodBank.transform.position);
+            parms.Ease(EaseType.EaseInExpo);
+            parms.OnComplete(obj_oncomplete, col.gameObject);
+            HOTween.To(col.transform, 0.4f, parms);
+    
         }
 
         else if (col.gameObject.name == "Chilli(Clone)")
@@ -224,16 +246,39 @@ public class Flea : MonoBehaviour
             wolf.GetComponent<tk2dSpriteAnimator>().Play("RunSlow");
 
             chilliCountdown = CHILLI_TIME;
+
+            // Cancel fat-pill
+            transform.localScale = Vector3.one;
+            fatCountdown = 0;
         }
 
         else if (col.gameObject.name == "Fatpill(Clone)")
         {
             game.playClip(4);
-            transform.localScale = Vector3.one * 1.6f;
+            
+            // Tween to scale fat
+            TweenParms parms = new TweenParms();
+            parms = new TweenParms();
+            parms.Prop("localScale", Vector3.one * 1.6f);
+            parms.Ease(EaseType.EaseOutBounce);
+            HOTween.To(transform, 0.5f, parms);
+
+            drop(0.5f);
+
+            Time.timeScale = 0.7f;
+            wolf.advance(0.5f);
+            wolf.GetComponent<tk2dSpriteAnimator>().Play("RunFast");
+
             fatCountdown = FAT_TIME;
+
+            // Cancel chilli
+            GetComponent<Trail>().emit = false;
+            chilliCountdown = 0;
         }
 
-        GameObject.Destroy(col.gameObject);
+        // Destrory only if not blood
+        if( col.gameObject.name != "Blood(Clone)")
+            GameObject.Destroy(col.gameObject);
     }
 
     public void dieByWolf()
@@ -241,5 +286,10 @@ public class Flea : MonoBehaviour
         GetComponent<Trail>().emit = false;
         GetComponent<Trail>().enabled = false;
         tkAni.Play("DieByWolf");
+    }
+
+    void obj_oncomplete(TweenEvent data)
+    {
+        GameObject.Destroy((GameObject)data.parms[0]); 
     }
 }
