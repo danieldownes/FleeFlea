@@ -16,6 +16,9 @@ public class Menu : MonoBehaviour
 
     public tk2dSprite tap;
 
+    Tweener tapTween1;
+    Tweener tapTween2;
+
     void OnEnable()
     {
         btnPlay.OnClick += btnPlay_click;
@@ -88,17 +91,20 @@ public class Menu : MonoBehaviour
         TweenParms parms = new TweenParms();
         parms.Prop("position", Vector3.up * -0.53f);
         parms.Delay(2);
-        HOTween.To(tap.transform, 0.5f, parms);
+        tapTween1 = HOTween.To(tap.transform, 0.5f, parms);
         
         parms = new TweenParms();
         parms.Prop("color", new Color(1, 1, 1, 1));
         parms.Delay(2);
-        HOTween.To(tap, 0.5f, parms);
+        tapTween2 = HOTween.To(tap, 0.5f, parms);
         
     }
 
     public void hideTap()
     {
+        tapTween1.Kill();
+        tapTween2.Kill();
+
         TweenParms parms = new TweenParms();
         parms.Prop("position", Vector3.up * -0.73f);
         HOTween.To(tap.transform, 0.5f, parms);

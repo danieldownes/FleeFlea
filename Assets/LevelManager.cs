@@ -28,6 +28,9 @@ public class LevelManager : MonoBehaviour
     float socketTime = 12;
     float socketTimeLast;
 
+    float frameTime = 15f;
+    float frameTimeLast;
+
     float wallTime = 0.6f;
     float wallTimeLast;
     bool wallpaperFlip;
@@ -51,6 +54,7 @@ public class LevelManager : MonoBehaviour
         tapeTimeLast = Time.time + 1f;
         chilliTimeLast = Time.time + 1f;
         fatTimeLast = Time.time + 1f;
+        frameTimeLast = Time.time + 1f;
     
         // Reset difficulty varibles
         game.wolf.apexTime = 20f;
@@ -123,6 +127,12 @@ public class LevelManager : MonoBehaviour
         {
             addObj("Socket", 0);
             socketTimeLast = Time.time;
+        }
+
+        if (frameTimeLast + frameTime < Time.time)
+        {
+            addObj("Frame1", 0);
+            frameTimeLast = Time.time;
         }
 
 
