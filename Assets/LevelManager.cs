@@ -30,6 +30,8 @@ public class LevelManager : MonoBehaviour
 
     float frameTime = 15f;
     float frameTimeLast;
+	int frameN;
+	static int FRAMES = 4;
 
     float wallTime = 0.6f;
     float wallTimeLast;
@@ -131,7 +133,11 @@ public class LevelManager : MonoBehaviour
 
         if (frameTimeLast + frameTime < Time.time)
         {
-            addObj("Frame1", 0);
+			frameN++;
+			if( frameN > FRAMES)
+				frameN = 1;
+
+            addObj("Frame" + frameN.ToString(), 0);
             frameTimeLast = Time.time;
         }
 
