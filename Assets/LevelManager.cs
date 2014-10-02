@@ -75,18 +75,18 @@ public class LevelManager : MonoBehaviour
             game.wolf.apexTime -= 1f;
 
         // Blood needed (amount per drop)
-        game.flea.bloodPoints -= 0.1f;
+        game.flea.bloodPoints *= 0.7f;
 
         // Blood drain speed
-        if (game.bloodBank.bloodDecreseSpeed > -0.1f) 
-            game.bloodBank.bloodDecreseSpeed -= 0.001f;
+        //if (game.bloodBank.bloodDecreseSpeed > -0.1f) 
+        game.bloodBank.bloodDecreseSpeed *= 0.7f;
 
         // Number of fat pills
         if( fatTime > 4)
             fatTime -= 0.5f;
 
 	    // Number of Chilli
-        chilliTime += 0.5f;
+        chilliTime *= 1.1f;
 
 	    // Length of tape
         if (tapeLength < 3)

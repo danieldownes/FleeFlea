@@ -221,6 +221,7 @@ public class Flea : MonoBehaviour
 
         else if (col.gameObject.name == "Blood(Clone)")
         {
+            Debug.Log("BLOOD:" + bloodPoints.ToString());
             game.bloodBank.updateBlood(bloodPoints, true);
             col.gameObject.rigidbody.detectCollisions = false;
 
@@ -230,7 +231,6 @@ public class Flea : MonoBehaviour
             parms.Ease(EaseType.EaseInExpo);
             parms.OnComplete(obj_oncomplete, col.gameObject);
             HOTween.To(col.transform, 0.4f, parms);
-    
         }
 
         else if (col.gameObject.name == "Chilli(Clone)")

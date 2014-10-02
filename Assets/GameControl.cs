@@ -47,6 +47,8 @@ public class GameControl : MonoBehaviour
         wolf.reset();
         levelman.resetBg();
         bloodBank.reset();
+
+        appleAd.hideBanner();
     }
 
     public void newGame()
