@@ -88,6 +88,8 @@ public class Wolf : MonoBehaviour
             return;
         direction = -1;
 
+        waiting = false;
+
         TweenParms parms = new TweenParms();
         parms = new TweenParms();
         parms.Prop("position", startpos);

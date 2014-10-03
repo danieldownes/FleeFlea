@@ -14,7 +14,7 @@ public class Bank : MonoBehaviour
     public tk2dTextMesh scoreTxt;
     public int scoreVal;
 
-    private bool justScored;
+    private bool justScored;    // true when animation in progress
 
 
     public void reset()
@@ -47,8 +47,7 @@ public class Bank : MonoBehaviour
             _game.levelman.nextLevel();
             justScored = true;
         }
-        
-        
+
         // Update UI
         if (doTween)
         {
@@ -57,8 +56,12 @@ public class Bank : MonoBehaviour
             parms.Prop("clipTopRight", new Vector2(1, justScored?1:bloodCount));
             parms.Ease(EaseType.EaseInOutSine);
             if( justScored)
+                parms.OnComplete(bloodScoreAni_oncomplete);
+            else
                 parms.OnComplete(bloodAni_oncomplete);
             HOTween.To(blood, 0.7f, parms);
+
+            justScored = true;  // Block updating of blood decreasing while tween is active
         }
         else
             blood.clipTopRight = new Vector2(1, bloodCount);
@@ -66,6 +69,11 @@ public class Bank : MonoBehaviour
     }
 
     private void bloodAni_oncomplete()
+    {
+        justScored = false;
+    }
+
+    private void bloodScoreAni_oncomplete()
     {
         justScored = false;
         updateBlood(0, false);
