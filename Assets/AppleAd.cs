@@ -7,9 +7,11 @@ public class AppleAd : MonoBehaviour {
 
     void Start()
     {
+        #if UNITY_IPHONE
         banner = new ADBannerView(ADBannerView.Type.Banner, ADBannerView.Layout.Top);
         ADBannerView.onBannerWasClicked += OnBannerClicked;
         ADBannerView.onBannerWasLoaded += OnBannerLoaded;
+        #endif
     }
     void OnBannerClicked()
     {
@@ -23,7 +25,16 @@ public class AppleAd : MonoBehaviour {
     public void showBanner()
     {
         Debug.Log("ADBannerView Show!\n");
+        #if UNITY_IPHONE
         banner.visible = true;
+        #endif
+    }
+
+    public void hideBanner()
+    {
+        #if UNITY_IPHONE
+        banner.visible = false;
+        #endif
     }
 
 }

@@ -28,7 +28,7 @@ public class Bank : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!_game.isGameOver && bloodCount >= 0 && bloodCount <= 1)
+        if (!_game.isGameOver && bloodCount >= 0f && bloodCount < 1f && !justScored)
         {
             updateBlood(Time.deltaTime * bloodDecreseSpeed, false);
         }
@@ -40,7 +40,7 @@ public class Bank : MonoBehaviour
             _game.playClip(2);   // Blood-collect sound
 
         bloodCount += amount;
-        if (bloodCount >= 1)
+        if (bloodCount >= 1f)
         {
             scoreVal++;
             bloodCount = 0;
