@@ -23,6 +23,7 @@ public class Menu : MonoBehaviour
     {
         btnPlay.OnClick += btnPlay_click;
         btnLeader.OnClick += btnLeader_click;
+        
         tap.color = new Color(1, 1, 1, 0);
     }
 
@@ -54,6 +55,7 @@ public class Menu : MonoBehaviour
     {
         SocialHelper.ShowLeaderboard();
     }
+
 
     /*
     void twichingLogo(Transform obj, float delay)

@@ -57,7 +57,6 @@ public class Wolf : MonoBehaviour
         Debug.Log("advance_oncomplete");
         
         waiting = true;
-
     }
 
     // Flea caught on tape, just show wolf running off screen

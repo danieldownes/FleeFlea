@@ -19,6 +19,8 @@ public class GameControl : MonoBehaviour
     public tk2dUIItem gameButton;
     private bool canClick;
 
+    public tk2dUIItem btnQuit;
+
     public Flea flea;
     public Wolf wolf;
 
@@ -48,6 +50,8 @@ public class GameControl : MonoBehaviour
         levelman.resetBg();
         bloodBank.reset();
 
+        btnQuit.gameObject.SetActive(false);
+
         appleAd.hideBanner();
     }
 
@@ -60,6 +64,8 @@ public class GameControl : MonoBehaviour
         bloodBank.reset();
 
         levelman.startLevel();
+
+        btnQuit.gameObject.SetActive(true);
     }
 
     void FixedUpdate()
@@ -98,6 +104,17 @@ public class GameControl : MonoBehaviour
         playClip(10);
     }
 
+    private void btnQuit_onclick()
+    {
+        gameOver();
+
+        screenMenu.hideTap();
+        flea.dieByWolf();
+
+        wolf.offscreen();
+    }
+
+
     public void gameOver()
     {
         isGameOver = true;
@@ -110,6 +127,8 @@ public class GameControl : MonoBehaviour
         screenGameOver.gameObject.SetActive(true);
         screenGameOver.setScore(bloodBank.scoreVal);
         canClick = false;
+
+        btnQuit.gameObject.SetActive(false);
         
         // Tween GameOver screen in
         screenGameOver.transform.position = Vector3.up * 3;
