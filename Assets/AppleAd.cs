@@ -26,14 +26,16 @@ public class AppleAd : MonoBehaviour {
     {
         Debug.Log("ADBannerView Show!\n");
         #if UNITY_IPHONE
-        banner.visible = true;
+		if( banner != null)
+			banner.visible = true;
         #endif
     }
 
     public void hideBanner()
     {
         #if UNITY_IPHONE
-        banner.visible = false;
+		if( banner != null)
+        	banner.visible = false;
         #endif
     }
 
