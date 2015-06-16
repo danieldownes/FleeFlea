@@ -236,7 +236,7 @@ public class tk2dUIManager : MonoBehaviour
         }
 
         // Largest depth gets priority
-        sortedCameras.Sort( (a, b) => b.camera.depth.CompareTo( a.camera.depth ) );
+        sortedCameras.Sort( (a, b) => b.GetComponent<Camera>().depth.CompareTo( a.GetComponent<Camera>().depth ) );
     }
 
     void Awake()
@@ -347,10 +347,12 @@ public class tk2dUIManager : MonoBehaviour
 
         if (inputEnabled)
         {
+            int touchCount = Input.touchCount;
             if (Input.touchCount > 0)
             {
-                foreach (Touch touch in Input.touches)
+                for (int touchIndex = 0; touchIndex < touchCount; ++touchIndex)
                 {
+                    Touch touch = Input.GetTouch(touchIndex);
                     if (touch.phase == TouchPhase.Began)
                     {
                         primaryTouch = new tk2dUITouch(touch);

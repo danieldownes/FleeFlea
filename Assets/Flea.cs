@@ -223,7 +223,7 @@ public class Flea : MonoBehaviour
         {
             Debug.Log("BLOOD:" + bloodPoints.ToString());
             game.bloodBank.updateBlood(bloodPoints, true);
-            col.gameObject.rigidbody.detectCollisions = false;
+            col.gameObject.GetComponent<Rigidbody>().detectCollisions = false;
 
             TweenParms parms = new TweenParms();
             parms = new TweenParms();

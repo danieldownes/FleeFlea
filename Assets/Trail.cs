@@ -53,7 +53,7 @@ public class Trail : MonoBehaviour
         o.transform.localScale = Vector3.one;
         o.AddComponent(typeof(MeshFilter));
         o.AddComponent(typeof(MeshRenderer));
-        o.renderer.material = material;
+        o.GetComponent<Renderer>().material = material;
     }
 
     void OnEnable()
@@ -66,7 +66,7 @@ public class Trail : MonoBehaviour
         o.transform.localScale = Vector3.one;
         o.AddComponent(typeof(MeshFilter));
         o.AddComponent(typeof(MeshRenderer));
-        o.renderer.material = material;
+        o.GetComponent<Renderer>().material = material;
     }
 
     void OnDisable()

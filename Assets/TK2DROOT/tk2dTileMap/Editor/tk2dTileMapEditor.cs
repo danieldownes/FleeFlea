@@ -693,6 +693,9 @@ public class tk2dTileMapEditor : Editor, ITileMapEditorHost
 			}
 
 			tileMap.data.sortMethod = (tk2dTileMapData.SortMethod)EditorGUILayout.EnumPopup("Sort Method", tileMap.data.sortMethod);
+
+			tileMap.data.colorMode = (tk2dTileMapData.ColorMode)EditorGUILayout.EnumPopup("Color Mode", tileMap.data.colorMode);
+			tileMap.data.generateUv2 = EditorGUILayout.Toggle("Generate UV2", tileMap.data.generateUv2);
 			
 			if (tk2dGuiUtility.EndChangeCheck())
 			{
@@ -1243,7 +1246,7 @@ public class tk2dTileMapEditor : Editor, ITileMapEditorHost
 		}
 	}
 	
-    [MenuItem("GameObject/Create Other/tk2d/TileMap", false, 13850)]
+    [MenuItem(tk2dMenu.createBase + "TileMap", false, 13850)]
 	static void Create()
 	{
 		tk2dSpriteCollectionData sprColl = null;

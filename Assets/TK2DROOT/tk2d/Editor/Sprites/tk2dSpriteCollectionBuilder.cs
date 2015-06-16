@@ -65,7 +65,12 @@ public class tk2dSpriteCollectionBuilder
             importer.textureFormat != TextureImporterFormat.AutomaticTruecolor ||
             importer.npotScale != TextureImporterNPOTScale.None ||
             importer.isReadable != true ||
-		    importer.maxTextureSize < 4096)
+#if (UNITY_3_5 || UNITY_4_0 || UNITY_4_1 || UNITY_4_2 || UNITY_4_3 || UNITY_4_4 || UNITY_4_5 || UNITY_4_6 || UNITY_4_7 || UNITY_4_8 || UNITY_4_9)
+		    importer.maxTextureSize < 4096
+#else
+		    importer.maxTextureSize < 8192
+#endif
+		    )
 		{
 			return false;
 		}	
@@ -83,14 +88,23 @@ public class tk2dSpriteCollectionBuilder
 #if !(UNITY_3_5 || UNITY_4_0 || UNITY_4_0_1 || UNITY_4_1)
             !importer.alphaIsTransparency ||
 #endif
-		    importer.maxTextureSize < 4096)
+#if (UNITY_3_5 || UNITY_4_0 || UNITY_4_1 || UNITY_4_2 || UNITY_4_3 || UNITY_4_4 || UNITY_4_5 || UNITY_4_6 || UNITY_4_7 || UNITY_4_8 || UNITY_4_9)
+		    importer.maxTextureSize < 4096
+#else
+		    importer.maxTextureSize < 8192
+#endif
+		    )
         {
             importer.textureFormat = TextureImporterFormat.AutomaticTruecolor;
             importer.textureType = TextureImporterType.Advanced;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.isReadable = true;
 			importer.mipmapEnabled = false;
+#if (UNITY_3_5 || UNITY_4_0 || UNITY_4_1 || UNITY_4_2 || UNITY_4_3 || UNITY_4_4 || UNITY_4_5 || UNITY_4_6 || UNITY_4_7 || UNITY_4_8 || UNITY_4_9)
 			importer.maxTextureSize = 4096;
+#else
+			importer.maxTextureSize = 8192;
+#endif
 #if !(UNITY_3_5 || UNITY_4_0 || UNITY_4_0_1 || UNITY_4_1)
             importer.alphaIsTransparency = true;
 #endif
@@ -312,7 +326,7 @@ public class tk2dSpriteCollectionBuilder
 			}
 		}
 
-		if (numNotTransparent > 0)
+		if (!allowTrimming || numNotTransparent > 0)
 		{
 			int x0 = 0, x1 = 0, y0 = 0, y1 = 0;
 			
@@ -748,11 +762,17 @@ public class tk2dSpriteCollectionBuilder
 			gen.globalTextureRescale = 1;
 		}
 
+		// Is this a linked collection? If so, validate
+		tk2dEditor.SpriteCollectionBuilder.LinkBuilder.ValidateLinkedSpriteCollection(gen);
+
 		Dictionary<Texture2D, Texture2D> extractRegionCache = new Dictionary<Texture2D, Texture2D>();
 		sourceTextures = new Texture2D[gen.textureParams.Length];
 		for (int i = 0; i < gen.textureParams.Length; ++i)
 		{
 			var param = gen.textureParams[i];
+
+			tk2dEditor.SpriteCollectionBuilder.LinkBuilder.ValidateTextureParam(gen, i);
+
 			if (param.extractRegion && param.texture != null)
 			{
 				Texture2D srcTex = param.texture;
@@ -853,14 +873,17 @@ public class tk2dSpriteCollectionBuilder
 						int tw = Mathf.Min(diceUnitX, srcTex.width - sx);
 						int th = Mathf.Min(diceUnitY, srcTex.height - sy);
 
-						if (gen.textureParams[i].diceFilter == tk2dSpriteCollectionDefinition.DiceFilter.SolidOnly &&
-							!TextureRectFullySolid( srcTex, sx, sy, tw, th )) {
-							continue;
-						}
+						if (!gen.textureParams[i].disableTrimming && !gen.disableTrimming)
+						{
+							if (gen.textureParams[i].diceFilter == tk2dSpriteCollectionDefinition.DiceFilter.SolidOnly &&
+								!TextureRectFullySolid( srcTex, sx, sy, tw, th )) {
+								continue;
+							}
 
-						if (gen.textureParams[i].diceFilter == tk2dSpriteCollectionDefinition.DiceFilter.TransparentOnly &&
-							TextureRectFullySolid( srcTex, sx, sy, tw, th )) {
-							continue;
+							if (gen.textureParams[i].diceFilter == tk2dSpriteCollectionDefinition.DiceFilter.TransparentOnly &&
+								TextureRectFullySolid( srcTex, sx, sy, tw, th )) {
+								continue;
+							}
 						}
 
 						SpriteLut diceLut = new SpriteLut();
@@ -1396,7 +1419,7 @@ public class tk2dSpriteCollectionBuilder
 
 		sourceTextures = null; // need to clear, its static
 		currentBuild = null;
-		
+
 		tk2dEditorUtility.GetOrCreateIndex().AddSpriteCollectionData(gen.spriteCollection);
 		tk2dEditorUtility.CommitIndex();
 	
@@ -1406,12 +1429,23 @@ public class tk2dSpriteCollectionBuilder
 			tk2dSystemUtility.UpdateAssetName(gen.spriteCollection, gen.assetName);
 		}
 		
+		// build linked collections
+		tk2dEditor.SpriteCollectionBuilder.LinkBuilder.Build(gen);
+
         // refresh existing
 		gen.spriteCollection.ResetPlatformData();
 		RefreshExistingAssets(gen.spriteCollection);
+
+		// post build callback
+		if (OnPostBuildSpriteCollection != null) {
+			OnPostBuildSpriteCollection(gen);
+		}
 		
 		return true;
     }
+
+    // Hook into this to be notified when a sprite collection is built
+    public static event System.Action<tk2dSpriteCollection> OnPostBuildSpriteCollection = null;
 	
 	// pass null to rebuild everything
 	static void RefreshExistingAssets(tk2dSpriteCollectionData spriteCollectionData)
@@ -1895,6 +1929,7 @@ public class tk2dSpriteCollectionBuilder
 					coll.spriteDefinitions[i].positions[j] = positions[j];
 					coll.spriteDefinitions[i].uvs[j] = uvs[j];
 				}
+				coll.spriteDefinitions[i].normalizedUvs = CalculateNormalizedUvs(uvs);
 				
 				// empty out to a sensible default, which corresponds to what Unity does by default
 				coll.spriteDefinitions[i].normals = new Vector3[0];
@@ -1983,6 +2018,30 @@ public class tk2dSpriteCollectionBuilder
         }
     }
 	
+    static Vector2[] CalculateNormalizedUvs(List<Vector2> uvs)
+    {
+    	Vector2 min = new Vector2(1.0e32f, 1.0e32f);
+    	Vector2 max = new Vector2(-1.0e32f, -1.0e32f);
+    	for (int i = 0; i < uvs.Count; ++i)
+    	{
+    		min.x = Mathf.Min(min.x, uvs[i].x);
+    		min.y = Mathf.Min(min.y, uvs[i].y);
+    		max.x = Mathf.Max(max.x, uvs[i].x);
+    		max.y = Mathf.Max(max.y, uvs[i].y);
+    	}
+
+    	Vector2[] normalizedUvs = new Vector2[uvs.Count];
+    	Vector2 deltaUv = max - min;
+    	for (int i = 0; i < uvs.Count; ++i)
+    	{
+    		Vector2 uv = uvs[i];
+    		normalizedUvs[i].x = Mathf.Clamp01((uv.x - min.x) / deltaUv.x);
+    		normalizedUvs[i].y = Mathf.Clamp01((uv.y - min.y) / deltaUv.y);
+    	}
+
+    	return normalizedUvs;
+    }
+
     static void UpdateAttachPointData(tk2dSpriteCollection gen, float scale, tk2dSpriteCollectionData target, int spriteId, Vector3 origin) {
 		tk2dSpriteCollectionDefinition src = gen.textureParams[spriteId];
 		tk2dSpriteDefinition def = target.spriteDefinitions[spriteId];
@@ -2206,3 +2265,4 @@ public class tk2dSpriteCollectionBuilder
 		}
 	}
 }
+

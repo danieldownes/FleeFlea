@@ -93,7 +93,7 @@ public class GameControl : MonoBehaviour
     public void playClip(int iClip)
     {
         if (iClip < clips.Length)
-            this.audio.PlayOneShot(clips[iClip]);
+            this.GetComponent<AudioSource>().PlayOneShot(clips[iClip]);
     }
 
     public void wolfCaughtFlea()

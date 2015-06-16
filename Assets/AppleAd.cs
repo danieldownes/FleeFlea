@@ -3,14 +3,14 @@ using System.Collections;
 
 public class AppleAd : MonoBehaviour {
 
-    private ADBannerView banner = null;
+    private UnityEngine.iOS.ADBannerView banner = null;
 
     void Start()
     {
         #if UNITY_IPHONE
-        banner = new ADBannerView(ADBannerView.Type.Banner, ADBannerView.Layout.Top);
-        ADBannerView.onBannerWasClicked += OnBannerClicked;
-        ADBannerView.onBannerWasLoaded += OnBannerLoaded;
+        banner = new UnityEngine.iOS.ADBannerView(UnityEngine.iOS.ADBannerView.Type.Banner, UnityEngine.iOS.ADBannerView.Layout.Top);
+        UnityEngine.iOS.ADBannerView.onBannerWasClicked += OnBannerClicked;
+        UnityEngine.iOS.ADBannerView.onBannerWasLoaded += OnBannerLoaded;
         #endif
     }
     void OnBannerClicked()
