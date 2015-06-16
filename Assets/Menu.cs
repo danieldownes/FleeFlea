@@ -16,8 +16,20 @@ public class Menu : MonoBehaviour
 
     public tk2dSprite tap;
 
+    public Transform hud;
+
     Tweener tapTween1;
     Tweener tapTween2;
+
+    void Start()
+    {
+        // If widescreen, then move some UI items
+        if (Camera.main.aspect >= 1.7)
+        {
+            hud.Translate(-1f, 0, 0);
+            btnLeader.transform.Translate(1f, 0, 0);
+        }
+    }
 
     void OnEnable()
     {
@@ -45,7 +57,7 @@ public class Menu : MonoBehaviour
         game.newGame();
 
         // Tween off menu items
-        moveoff(ready.transform, 10f, false);
+        moveoff(ready.transform, 12f, false);
         moveoff(this.transform, 25f, true);
 
         showTap();
@@ -79,7 +91,7 @@ public class Menu : MonoBehaviour
         if( processComplete)
             parms.OnComplete(moveoff_oncomplete);
 
-        HOTween.To(obj, 3.5f, parms);
+        HOTween.To(obj, 3.1f, parms);
     }
 
     void moveoff_oncomplete()

@@ -9,8 +9,11 @@ public class LevelManager : MonoBehaviour
 
     public GameControl game;
 
+    public bool bWideScreen;
+    
     float speed = 6;
 
+    float xStartOffset = 0;
     float xTweenAmount = -6.4f;
 
     float tapeTime;
@@ -44,6 +47,13 @@ public class LevelManager : MonoBehaviour
     {
         socketTimeLast = -socketTime;
         wallTimeLast = -wallTime;
+
+        if (Camera.main.aspect >= 1.7)
+        {
+            bWideScreen = true;
+            xStartOffset = 0.8f;
+            xTweenAmount -= xStartOffset;
+        }
 
         // Spawn required objects
     }
@@ -190,11 +200,11 @@ public class LevelManager : MonoBehaviour
         if (type == "Wallpaper" && (wallpaperFlip = !wallpaperFlip))
             temp.localScale = new Vector3(1f, -1f, 1f);
 
-        temp.position += Vector3.left * xOffset;
+        temp.position += Vector3.left * (xOffset - xStartOffset);
 
         TweenParms parms = new TweenParms();
         parms = new TweenParms();
-        parms.Prop("position", new Vector3(temp.position.x + xTweenAmount, temp.position.y, temp.position.z));
+        parms.Prop("position", new Vector3(temp.position.x + xTweenAmount - xStartOffset, temp.position.y, temp.position.z));
         parms.Ease(EaseType.Linear);
         parms.OnComplete(obj_oncomplete, temp.gameObject);
         parms.AutoKill(true);
