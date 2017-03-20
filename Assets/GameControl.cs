@@ -11,9 +11,7 @@ public class GameControl : MonoBehaviour
     public GameOverScreen screenGameOver;
 
     public LevelManager levelman;
-
-    public AppleAd appleAd;
-
+    
     public Bank bloodBank;
 
     public tk2dUIItem gameButton;
@@ -51,8 +49,6 @@ public class GameControl : MonoBehaviour
         bloodBank.reset();
 
         btnQuit.gameObject.SetActive(false);
-
-        appleAd.hideBanner();
     }
 
     public void newGame()
@@ -145,7 +141,7 @@ public class GameControl : MonoBehaviour
         canClick = true;
         if (screenGameOver.setScore(bloodBank.scoreVal))
             playClip(11);           // Play New best score snd
-        else
-            appleAd.showBanner();
+        //else
+        //    appleAd.showBanner();
     }
 }
