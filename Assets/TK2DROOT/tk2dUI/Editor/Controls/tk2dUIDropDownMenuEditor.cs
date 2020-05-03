@@ -19,12 +19,12 @@ public class tk2dUIDropDownMenuEditor : Editor
 			dropdownMenu.height = EditorGUILayout.FloatField("Height", dropdownMenu.height, GUILayout.ExpandWidth(false));
 
         tk2dUIMethodBindingHelper methodBindingUtil = new tk2dUIMethodBindingHelper();
-        dropdownMenu.SendMessageTarget = methodBindingUtil.BeginMessageGUI(dropdownMenu.SendMessageTarget);
-        methodBindingUtil.MethodBinding( "On Selected Item Change", typeof(tk2dUIDropDownMenu), dropdownMenu.SendMessageTarget, ref dropdownMenu.SendMessageOnSelectedItemChangeMethodName );
+        methodBindingUtil.BeginMessageGUI(dropdownMenu, "sendMessageTarget", dropdownMenu?.dropDownButton);
+        methodBindingUtil.MethodBinding( "On Selected Item Change", typeof(tk2dUIDropDownMenu), dropdownMenu.SendMessageTarget, "SendMessageOnSelectedItemChangeMethodName" );
         methodBindingUtil.EndMessageGUI();
 
 		if (GUI.changed) {
-			EditorUtility.SetDirty(target);
+			tk2dUtil.SetDirty(target);
 		}
     }
 
@@ -56,7 +56,7 @@ public class tk2dUIDropDownMenuEditor : Editor
 			if (dropdownItemTemplate.transform.localPosition.y != yPosDropdownItemTemplate)
 			{
 				dropdownItemTemplate.transform.localPosition = new Vector3(dropdownItemTemplate.transform.localPosition.x, yPosDropdownItemTemplate, dropdownItemTemplate.transform.localPosition.z);
-				EditorUtility.SetDirty(dropdownItemTemplate.transform);
+				tk2dUtil.SetDirty(dropdownItemTemplate.transform);
 			}
 
 			if (dropdownMenu.TemplateLayoutItem == null) {
@@ -65,14 +65,14 @@ public class tk2dUIDropDownMenuEditor : Editor
 				{
 					tk2dUndo.RecordObject(dropdownItemTemplate, "Dropdown Template Height Changed");
 					dropdownItemTemplate.height = newDropDownItemTemplateHeight;
-					EditorUtility.SetDirty(dropdownItemTemplate);
+					tk2dUtil.SetDirty(dropdownItemTemplate);
 				}
 			}
         }
 
         if (wasChange)
         {
-            EditorUtility.SetDirty(dropdownMenu);
+            tk2dUtil.SetDirty(dropdownMenu);
         }
     }
 

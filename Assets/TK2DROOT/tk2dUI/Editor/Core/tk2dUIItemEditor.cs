@@ -38,11 +38,11 @@ public class tk2dUIItemEditor : Editor
 
         btn.isHoverEnabled = EditorGUILayout.Toggle("Is Hover Events Enabled?", btn.isHoverEnabled);
 
-        btn.sendMessageTarget = methodBindingUtil.BeginMessageGUI(btn.sendMessageTarget);
-        methodBindingUtil.MethodBinding( "On Down", typeof(tk2dUIItem), btn.sendMessageTarget, ref btn.SendMessageOnDownMethodName );
-        methodBindingUtil.MethodBinding( "On Up", typeof(tk2dUIItem), btn.sendMessageTarget, ref btn.SendMessageOnUpMethodName );
-        methodBindingUtil.MethodBinding( "On Click", typeof(tk2dUIItem), btn.sendMessageTarget, ref btn.SendMessageOnClickMethodName );
-        methodBindingUtil.MethodBinding( "On Release", typeof(tk2dUIItem), btn.sendMessageTarget, ref btn.SendMessageOnReleaseMethodName );
+        methodBindingUtil.BeginMessageGUI(btn, "sendMessageTarget");
+        methodBindingUtil.MethodBinding( "On Down", typeof(tk2dUIItem), btn.sendMessageTarget, "SendMessageOnDownMethodName");
+        methodBindingUtil.MethodBinding( "On Up", typeof(tk2dUIItem), btn.sendMessageTarget, "SendMessageOnUpMethodName" );
+        methodBindingUtil.MethodBinding( "On Click", typeof(tk2dUIItem), btn.sendMessageTarget, "SendMessageOnClickMethodName" );
+        methodBindingUtil.MethodBinding( "On Release", typeof(tk2dUIItem), btn.sendMessageTarget, "SendMessageOnReleaseMethodName" );
         methodBindingUtil.EndMessageGUI();
 
         if (btn.GetComponent<Collider>() != null) {
@@ -65,10 +65,11 @@ public class tk2dUIItemEditor : Editor
         serializedObject.ApplyModifiedProperties();
         if (GUI.changed || changeOccurred)
         {
-            EditorUtility.SetDirty(btn);
+            tk2dUtil.SetDirty(btn);
+
         }
     }
-
+		
     public static void ArrayProperty(string name, SerializedProperty prop) {
         SerializedProperty localProp = prop.Copy();
         tk2dGuiUtility.LookLikeInspector();

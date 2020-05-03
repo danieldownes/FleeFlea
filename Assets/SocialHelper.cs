@@ -4,18 +4,18 @@ using UnityEngine.SocialPlatforms;
 using UnityEngine.SocialPlatforms.GameCenter;
 
 public class SocialHelper : MonoBehaviour
-{	
+{
     private static string LEADERBOARD_NAME = "LeaderboardScores";
 
-    void Start ()
+    void Start()
     {
         // Authenticate and register a ProcessAuthentication callback
         // This call needs to be made before we can proceed to other calls in the Social API
-        #if UNITY_IPHONE
+#if UNITY_IPHONE || UNITY_ANDROID
         Social.localUser.Authenticate( ProcessAuthentication );
-        #endif
+#endif
     }
- 
+
     // This function gets called when Authenticate completes
     // Note that if the operation is successful, Social.localUser will contain data from the server. 
     void ProcessAuthentication(bool success)
@@ -23,7 +23,7 @@ public class SocialHelper : MonoBehaviour
         if (success)
         {
             Debug.Log("Authenticated");
- 
+
             // Request loaded achievements, and register a callback for processing them
             //Social.LoadAchievements(ProcessLoadedAchievements);
         }
@@ -31,25 +31,11 @@ public class SocialHelper : MonoBehaviour
             Debug.Log("Failed to authenticate");
     }
 
-    /*
-    void Start ()
-    {
-        ILeaderboard leaderboard = Social.CreateLeaderboard();
-        leaderboard.id = LEADERBOARD_NAME;
-        leaderboard.LoadScores(result =>
-        {
-            Debug.Log("Received " + leaderboard.scores.Length + " scores");
-            foreach (IScore score in leaderboard.scores)
-                Debug.Log(score);
-        });
-    }
-    */
-
     public static void ReportScore(long score)
     {
         Debug.Log("Reporting score " + score + " on leaderboard " + LEADERBOARD_NAME);
 
-        #if UNITY_IPHONE
+#if UNITY_IPHONE || UNITY_ANDROID
         if (!Social.localUser.authenticated)
         {
             Debug.Log("Social.localUser NOT authenticated");
@@ -61,14 +47,14 @@ public class SocialHelper : MonoBehaviour
         {
             Debug.Log(success ? "Reported score successfully" : "Failed to report score");
         });
-        #endif
+#endif
     }
 
     public static void ShowLeaderboard()
     {
-        #if UNITY_IPHONE
+#if UNITY_IPHONE || UNITY_ANDROID
         GameCenterPlatform.ShowLeaderboardUI(LEADERBOARD_NAME, TimeScope.Week);
-        #endif
+#endif
         Debug.Log("ShowLeaderboard");
     }
 }

@@ -1,8 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-#if UNITY_EDITOR || !UNITY_FLASH
-
 namespace tk2dRuntime.TileMap
 {
 	public static class RenderMeshBuilder
@@ -58,10 +56,6 @@ namespace tk2dRuntime.TileMap
 					bool rot90 = BuilderUtil.IsRawTileFlagSet(spriteId, tk2dTileFlags.Rot90);
 
 					Vector3 currentPos = new Vector3(tileSize.x * (x + xOffset), tileSize.y * y, 0);
-					Color tileColorx0y0 = colorChunk.colors[y * colorChunkSize + x];
-					Color tileColorx1y0 = colorChunk.colors[y * colorChunkSize + x + 1];
-					Color tileColorx0y1 = colorChunk.colors[(y + 1) * colorChunkSize + x];
-					Color tileColorx1y1 = colorChunk.colors[(y + 1) * colorChunkSize + (x + 1)];
 	
 					if (tile < 0 || tile >= spriteCount) 
 						continue;
@@ -76,8 +70,13 @@ namespace tk2dRuntime.TileMap
 					{
 						Vector3 flippedPos = BuilderUtil.ApplySpriteVertexTileFlags(tileMap, sprite, sprite.positions[v], flipH, flipV, rot90);
 
-						if (useColor)
+						if (useColor && colorChunk != null)
 						{
+							Color tileColorx0y0 = colorChunk.colors[y * colorChunkSize + x];
+							Color tileColorx1y0 = colorChunk.colors[y * colorChunkSize + x + 1];
+							Color tileColorx0y1 = colorChunk.colors[(y + 1) * colorChunkSize + x];
+							Color tileColorx1y1 = colorChunk.colors[(y + 1) * colorChunkSize + (x + 1)];
+
 							switch (colorMode)
 							{
 								case tk2dTileMapData.ColorMode.Interpolate:
@@ -246,5 +245,3 @@ namespace tk2dRuntime.TileMap
 		}
 	}
 }
-
-#endif

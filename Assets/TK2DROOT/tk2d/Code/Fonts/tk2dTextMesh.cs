@@ -363,7 +363,7 @@ public class tk2dTextMesh : MonoBehaviour, tk2dRuntime.ISpriteCollectionForceBui
 				data.renderLayer = value; // for awake
 				CachedRenderer.sortingOrder = value;
 #if UNITY_EDITOR
-				UnityEditor.EditorUtility.SetDirty(CachedRenderer);
+				tk2dUtil.SetDirty(CachedRenderer);
 #endif
 			}
 #endif
@@ -377,19 +377,6 @@ public class tk2dTextMesh : MonoBehaviour, tk2dRuntime.ISpriteCollectionForceBui
 			_fontInst.InitDictionary();
 		}
 	}
-
-
-#if UNITY_EDITOR
-	void OnValidate()
-	{
-		MeshFilter meshFilter = GetComponent<MeshFilter>();
-		if (meshFilter != null)
-		{
-			meshFilter.sharedMesh = mesh;
-		}
-	}
-#endif
-	
 
 	Renderer _cachedRenderer = null;
 	Renderer CachedRenderer {

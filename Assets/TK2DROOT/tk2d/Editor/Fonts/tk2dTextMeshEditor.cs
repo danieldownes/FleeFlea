@@ -90,7 +90,11 @@ class tk2dTextMeshEditor : Editor
 
 		if (drawRightHandle)
 		{
+#if UNITY_5_6_OR_NEWER
+			Vector3 newp1 = Handles.Slider(p1, transform.right, HandleUtility.GetHandleSize(p1), Handles.ArrowHandleCap, 0.0f);
+#else
 			Vector3 newp1 = Handles.Slider(p1, transform.right, HandleUtility.GetHandleSize(p1), Handles.ArrowCap, 0.0f);
+#endif
 			if (newp1 != p1)
 			{
 				tk2dUndo.RecordObject(textMesh, "TextMesh Wrap Length");
@@ -103,7 +107,11 @@ class tk2dTextMeshEditor : Editor
 
 		if (drawLeftHandle)
 		{
+#if UNITY_5_6_OR_NEWER
+			Vector3 newp0 = Handles.Slider(p0, -transform.right, HandleUtility.GetHandleSize(p0), Handles.ArrowHandleCap, 0.0f);
+#else
 			Vector3 newp0 = Handles.Slider(p0, -transform.right, HandleUtility.GetHandleSize(p0), Handles.ArrowCap, 0.0f);
+#endif
 			if (newp0 != p0)
 			{
 				tk2dUndo.RecordObject(textMesh, "TextMesh Wrap Length");
@@ -178,7 +186,7 @@ class tk2dTextMeshEditor : Editor
 							textMesh.wordWrapWidth = newWrapWidth;
 						}
 						textMesh.Commit ();
-						EditorUtility.SetDirty(textMesh);
+						tk2dUtil.SetDirty(textMesh);
 					}
 				}
 			}
@@ -203,7 +211,7 @@ class tk2dTextMeshEditor : Editor
 		}
 
     	if (GUI.changed) {
-    		EditorUtility.SetDirty(target);
+    		tk2dUtil.SetDirty(target);
     	}
 	}
 
@@ -375,7 +383,7 @@ class tk2dTextMeshEditor : Editor
 	            	tk2dUndo.RecordObjects(renderers, "Sorting Layer");
 	            	foreach (Renderer r in renderers) {
 	            		r.sortingLayerName = sortingLayerName;
-	            		EditorUtility.SetDirty(r);
+	            		tk2dUtil.SetDirty(r);
 	            	}
 	            }
 
@@ -503,7 +511,7 @@ class tk2dTextMeshEditor : Editor
 			{
 				foreach (tk2dTextMesh tm in targetTextMeshes) {
 					tm.ForceBuild();
-					EditorUtility.SetDirty(tm);
+					tk2dUtil.SetDirty(tm);
 				}
 			}
 		}
