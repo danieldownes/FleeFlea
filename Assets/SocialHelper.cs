@@ -1,7 +1,9 @@
 ﻿using UnityEngine;
 using System.Collections;
+#if UNITY_IPHONE
 using UnityEngine.SocialPlatforms;
 using UnityEngine.SocialPlatforms.GameCenter;
+#endif
 
 public class SocialHelper : MonoBehaviour
 {
@@ -11,7 +13,7 @@ public class SocialHelper : MonoBehaviour
     {
         // Authenticate and register a ProcessAuthentication callback
         // This call needs to be made before we can proceed to other calls in the Social API
-#if UNITY_IPHONE || UNITY_ANDROID
+#if UNITY_IPHONE
         Social.localUser.Authenticate( ProcessAuthentication );
 #endif
     }
@@ -35,7 +37,7 @@ public class SocialHelper : MonoBehaviour
     {
         Debug.Log("Reporting score " + score + " on leaderboard " + LEADERBOARD_NAME);
 
-#if UNITY_IPHONE || UNITY_ANDROID
+#if UNITY_IPHONE
         if (!Social.localUser.authenticated)
         {
             Debug.Log("Social.localUser NOT authenticated");
@@ -52,7 +54,7 @@ public class SocialHelper : MonoBehaviour
 
     public static void ShowLeaderboard()
     {
-#if UNITY_IPHONE || UNITY_ANDROID
+#if UNITY_IPHONE
         GameCenterPlatform.ShowLeaderboardUI(LEADERBOARD_NAME, TimeScope.Week);
 #endif
         Debug.Log("ShowLeaderboard");
